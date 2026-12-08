@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuestionBankPro 5.0</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="brand">
+    <h1>📚 QBP 5.0</h1>
+    <small id="sideStatus">সংযুক্ত নয়</small>
+  </div>
+  <nav>
+    <button class="nav active" data-view="dashboard">🏠 ড্যাশবোর্ড</button>
+    <button class="nav" data-view="bank">📚 প্রশ্ন ব্যাংক</button>
+    <button class="nav" data-view="mocktest">📝 মডেল টেস্ট</button>
+    <button class="nav" data-view="paper">📄 প্রশ্নপত্র</button>
+    <div id="adminMenuSection" class="hidden">
+      <button class="nav" data-view="entry">➕ নতুন প্রশ্ন</button>
+    </div>
+    <button class="nav" data-view="settings">🔧 সেটিংস</button>
+  </nav>
+  <div class="side-foot">
+    <small id="sideCounts"></small>
+    <button id="sidebarAdminBtn" class="primary">🔐 অ্যাডমিন লগইন</button>
+  </div>
+</aside>
+
+<!-- TOPBAR -->
+<header id="topbar">
+  <button id="menu" class="icon">☰</button>
+  <div id="crumb">হোম</div>
+  <div class="rowgap">
+    <span id="adminBadge" class="badge">🔒 Public</span>
+    <span id="status" class="status">সংযুক্ত নয়</span>
+    <button id="topAdminToggleBtn" class="ghost">🔐 লগইন</button>
+    <button id="refreshBtn" class="ghost">🔄 রিফ্রেশ</button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- DASHBOARD -->
+<section id="view-dashboard" class="view active">
+  <h2>ড্যাশবোর্ড</h2>
+  <div class="stats-grid">
+    <div class="stat"><span id="sQuestions">0</span><small>মোট প্রশ্ন</small></div>
+    <div class="stat"><span id="sMCQ">0</span><small>MCQ</small></div>
+    <div class="stat"><span id="sCQ">0</span><small>CQ</small></div>
+  </div>
+  <div class="card">
+    <div class="rowbetween">
+      <h3>🆕 সাম্প্রতিক প্রশ্ন</h3>
+      <span id="dashQCountBadge" class="badge">0 প্রশ্ন</span>
+    </div>
+    <div id="autoScrollTrack" class="auto-scroll-track"></div>
+  </div>
+  <div class="card">
+    <h3>🏆 টপ লিডারবোর্ড</h3>
+    <div id="dashLeaderboardList"></div>
+  </div>
+</section>
+
+<!-- BANK -->
+<section id="view-bank" class="view">
+  <h2>প্রশ্ন ব্যাংক</h2>
+  <div class="card compact-card">
+    <div class="filter-grid">
+      <input id="search" placeholder="🔍 সার্চ...">
+      <select id="fClass"><option value="">সব শ্রেণি</option></select>
+      <select id="fSubject"><option value="">সব বিষয়</option></select>
+      <select id="fChapter"><option value="">সব অধ্যায়</option></select>
+      <select id="fType">
+        <option value="">সব ধরন</option>
+        <option>MCQ</option><option>CQ</option>
+      </select>
+      <button id="resetFiltersBtn" class="ghost">↺ রিসেট</button>
+    </div>
+  </div>
+
+  <div id="bankEmpty" class="empty hidden">কোনো প্রশ্ন পাওয়া যায়নি।</div>
+  <div id="cardViewWrap" class="card-view-grid"></div>
+</section>
+
+<!-- MOCK TEST -->
+<section id="view-mocktest" class="view">
+  <h2>মডেল টেস্ট</h2>
+  <div id="mockConfigCard" class="card compact-card">
+    <div class="qformgrid">
+      <div class="formgroup"><label>নাম</label><input id="mtCandidateName" placeholder="আপনার নাম"></div>
+      <div class="formgroup"><label>শ্রেণি</label><select id="mtClass"></select></div>
+      <div class="formgroup"><label>বিষয়</label><select id="mtSubject"></select></div>
+      <div class="formgroup"><label>প্রশ্ন সংখ্যা</label><input id="mtCount" type="number" value="10"></div>
+      <div class="formgroup"><label>সময় (মিনিট)</label><input id="mtMinutes" type="number" value="10"></div>
+    </div>
+    <button id="startMockTestBtn" class="primary" style="margin-top:10px">🚀 শুরু করুন</button>
+  </div>
+
+  <div id="mockExamArena" class="hidden">
+    <div class="rowbetween">
+      <h3 id="mockExamTitle"></h3>
+      <span id="mockTimerBadge" class="badge">⏳</span>
+    </div>
+    <small id="mockExamMeta"></small>
+    <div id="mockQuestionsList" style="margin-top:12px"></div>
+    <div class="rowgap" style="margin-top:12px">
+      <button id="submitMockTestBtn" class="primary">✅ সাবমিট</button>
+      <button id="resetMockTestBtn" class="ghost">↺ রিসেট</button>
+    </div>
+  </div>
+
+  <div id="mockResultCard" class="hidden">
+    <div class="card compact-card">
+      <div id="mockScoreSummary"></div>
+      <div id="mockReviewList" style="margin-top:12px"></div>
+      <button id="retakeMockBtn" class="primary">🔁 আবার দিন</button>
+    </div>
+  </div>
+</section>
+
+<!-- PAPER -->
+<section id="view-paper" class="view">
+  <h2>প্রশ্নপত্র</h2>
+  <div class="rowgap" style="margin-bottom:10px">
+    <button class="ghost active" data-paper-mode="question">📄 Question Paper</button>
+    <button class="ghost" data-paper-mode="answer_key">🔑 Answer Key</button>
+    <button class="ghost" data-paper-mode="with_explanation">📘 With Solution</button>
+    <button class="primary" id="savePaperPdfBtn">📥 Save PDF</button>
+  </div>
+
+  <div class="card compact-card">
+    <div class="rowgap" style="margin-bottom:8px">
+      <button class="ghost active" data-ptab="manual">✋ ম্যানুয়াল</button>
+      <button class="ghost" data-ptab="preview">👁 প্রিভিউ <span id="previewCountBadge" class="badge">0</span></button>
+    </div>
+
+    <div id="paperStatsStrip" class="hidden stats-strip"></div>
+
+    <!-- MANUAL TAB -->
+    <div id="paperTab-manual">
+      <div class="filter-grid">
+        <input id="mSearch" placeholder="🔍 সার্চ...">
+        <select id="mClass"></select>
+        <select id="mSubject"></select>
+        <select id="mType">
+          <option value="">সব ধরন</option>
+          <option>MCQ</option><option>CQ</option>
+        </select>
+        <button id="resetManualFiltersBtn" class="ghost">↺ রিসেট</button>
+      </div>
+      <div class="rowbetween" style="margin:10px 0">
+        <label><input type="checkbox" id="selectAllManualVisible"> সব সিলেক্ট</label>
+        <small id="manualCountText"></small>
+        <button id="clearManualSelectionBtn" class="ghost">🗑 ক্লিয়ার</button>
+        <button id="applyManualToPaperBtn" class="primary">✚ নির্বাচিত প্রশ্ন নিন</button>
+      </div>
+      <div id="manualCardsGrid" class="card-view-grid"></div>
+      <div id="manualEmpty" class="empty hidden">কোনো প্রশ্ন নেই।</div>
+    </div>
+
+    <!-- PREVIEW TAB -->
+    <div id="paperTab-preview" class="hidden">
+      <div class="qformgrid">
+        <div class="formgroup"><label>প্রতিষ্ঠান</label><input id="pInstitution" placeholder="Institution Name"></div>
+        <div class="formgroup"><label>পরীক্ষা</label><input id="pExam" placeholder="Examination"></div>
+        <div class="formgroup"><label>সাল</label><input id="pExamYear" placeholder="2025"></div>
+        <div class="formgroup"><label>সময়</label><input id="pTime" placeholder="৩ ঘণ্টা"></div>
+        <div class="formgroup"><label>পূর্ণমান</label><input id="pMarks" placeholder="100"></div>
+        <div class="formgroup"><label>লোগো</label><input type="file" id="paperLogoInput" accept="image/*"></div>
+        <div class="formgroup"><label>সাইজ</label>
+          <select id="paperSize"><option value="A4">A4</option><option value="A5">A5</option></select>
+        </div>
+        <div class="formgroup"><label>ওরিয়েন্টেশন</label>
+          <select id="paperOrientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>
+        </div>
+        <div class="formgroup"><label>সিরিয়াল</label>
+          <select id="optSerialStyle"><option value="bn">বাংলা (১.২.৩)</option><option value="en">English (1.2.3)</option></select>
+        </div>
+        <div class="formgroup"><label>কলাম</label>
+          <select id="paperColumns"><option value="1">1</option><option value="2" selected>2</option></select>
+        </div>
+        <div class="formgroup"><label>নির্দেশনা</label><input id="pInstructions" placeholder="Instructions"></div>
+      </div>
+
+      <div class="rowgap" style="margin:10px 0;flex-wrap:wrap">
+        <label><input type="checkbox" id="toggleCqMarks" checked onchange="syncPaperDisplayOptions()"> CQ নম্বর</label>
+        <label><input type="checkbox" id="toggleMcqMarks" onchange="syncPaperDisplayOptions()"> MCQ নম্বর</label>
+        <button class="ghost" id="insertPageBreakBtn">📄+ পেজ ব্রেক</button>
+      </div>
+
+      <div id="paperPreview" class="paperpreview A4 portrait"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ENTRY -->
+<section id="view-entry" class="view">
+  <h2>নতুন প্রশ্ন যুক্ত করুন</h2>
+  <div class="card admin-only-ui compact-card">
+    <h3>✏️ সরাসরি শীটে যোগ করুন</h3>
+    <p class="muted">নিচের ফর্ম পূরণ করলে ডাটা সরাসরি আপনার Google Sheet-এ সেভ হবে।</p>
+    <div class="rowgap" style="flex-wrap:wrap; margin-top:10px">
+      <button class="primary" data-open-entry="MCQ">+ MCQ</button>
+      <button class="primary" data-open-entry="MCQ_POLY">+ Poly MCQ</button>
+      <button class="primary" data-open-entry="CQ">+ CQ</button>
+    </div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="view-settings" class="view">
+  <h2>সেটিংস</h2>
+  <div class="card compact-card">
+    <h3>API</h3>
+    <input id="apiUrlInput" placeholder="https://script.google.com/.../exec" style="width:100%">
+    <button id="saveApiBtn" class="primary" style="margin-top:8px">Save</button>
+    <div id="connectMsg" class="muted" style="margin-top:6px"></div>
+  </div>
+  <div class="card compact-card">
+    <h3>ফন্ট</h3>
+    <select id="generalFontSelect">
+      <option value="'Kalpurush', 'Hind Siliguri', 'Inter', system-ui, sans-serif">কালপুরুষ</option>
+      <option value="'Hind Siliguri', sans-serif">হিন্দ শিলিগুড়ি</option>
+    </select>
+    <select id="generalFontSizeSelect">
+      <option>14px</option><option selected>16px</option><option>18px</option>
+    </select>
+  </div>
+</section>
+
+</main>
+
+<!-- MODALS -->
+<div id="adminLoginModal" class="modal hidden">
+  <div class="modal-inner" style="max-width:400px">
+    <h3>🔐 অ্যাডমিন লগইন</h3>
+    <form id="adminLoginForm">
+      <input type="password" id="adminPassInput" placeholder="পাসওয়ার্ড" style="width:100%;margin-bottom:8px">
+      <div class="rowgap">
+        <button type="submit" class="primary">লগইন</button>
+        <button type="button" id="cancelAdminLogin" class="ghost">বাতিল</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-inner large">
+    <div class="rowbetween">
+      <h3 id="modalTitle"></h3>
+      <button id="closeModal" class="icon">✕</button>
+    </div>
+    <form id="questionForm">
+      <div id="questionFields"></div>
+      <div class="rowgap" style="margin-top:12px">
+        <button type="submit" class="primary">💾 Google Sheet-এ সেভ করুন</button>
+        <button type="button" id="cancelModal" class="ghost">বাতিল</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="viewQModal" class="modal hidden">
+  <div class="modal-inner large">
+    <div class="rowbetween">
+      <h3>প্রশ্ন দেখুন</h3>
+      <button id="closeViewQ" class="icon">✕</button>
+    </div>
+    <div id="viewQBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<div id="bgTaskDock" class="bg-dock hidden">
+  <div class="rowbetween">
+    <b id="bgTaskTitle">Working...</b>
+    <button id="closeBgDockBtn" class="icon">✕</button>
+  </div>
+  <div class="bg-task-bar"><div id="bgTaskFill"></div></div>
+  <small id="bgTaskText"></small>
+</div>
+<div id="globalLoader" class="loader hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
